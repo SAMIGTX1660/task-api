@@ -87,3 +87,42 @@ Keep-Alive: timeout=5
 ## How I built it
 
 I wrote the Express server, route handlers, and validation logic myself and tested the app by starting the server and calling the health endpoint and task routes with curl. AI helped explain Express routing and helped fix the request validation and route behavior, and I checked the final result by running the app locally and confirming the responses.
+
+## Why SQLite
+
+I chose SQLite because it requires no file setup, easy to install. 
+
+## Where the database lives
+
+The file is tasks.db in the project folder. It is created automatically on first run. It is ignored by Git, so each clone starts fresh.
+
+## How to run
+
+npm install
+node Hello_server.js
+
+## Database screenshot
+
+![DB Browser](db-browser.png)
+
+## SQL by hand
+
+Query: SELECT * FROM tasks;
+Result: It returned all the 6 id.
+
+Query: SELECT COUNT(*) FROM tasks;
+Result: It returned all the result 6.
+
+Query:SELECT id from tasks
+      where id= 2
+Result: It returned the id no. 2
+
+
+Query:SELECT id from tasks
+where done=0
+Result: It returned the all the id name which has done 0
+
+
+Query:SELECT id from tasks
+      where id= 2
+Result: It returned the id no. 2 
