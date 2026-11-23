@@ -4,8 +4,7 @@ import openapiSpec from './openapi.json' with { type: 'json' };
 const app = express();
 app.use(express.json());
 const port = 3000;
-import db from './db.js';
-const tasks = db.prepare('SELECT * FROM tasks').all();
+import { getAll, getById } from './taskRepository.js';
 
 app.use('/docs', swaggerUi.serve, swaggerUi.setup(openapiSpec));
 
@@ -22,20 +21,18 @@ app.listen(port, () => {
   console.log(`Example app listening on port ${port}`);
 });
 
-app.get('/tasks', (req, res) => {
-  const tasks = db.prepare('SELECT * FROM tasks').all();
+app.get('/tasks', async (req, res) => {
+  const tasks = await getAll();
   res.json(tasks);
 });
 
-app.get('/tasks/:id', (req, res) => {
-  const task = db.prepare('SELECT * FROM tasks WHERE id = ?').get(req.params.id);
+app.get('/tasks/:id', async (req, res) => {
+  const task = await getById(req.params.id);
   if (!task) {
-    return res.status(404).json({"error": `Task ${req.params.id} not found`});
+    return res.status(404).json({ error: `Task ${req.params.id} not found` });
   }
   res.json(task);
 });
-
-let nextId = 4;
 
 app.post('/tasks', (req, res) => {
   const { title } = req.body;
@@ -87,4 +84,4 @@ app.delete('/tasks/:id', (req, res) => {
   }
 
   res.status(204).end();
-});
+}); 

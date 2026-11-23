@@ -23,4 +23,15 @@ if (count === 0) {
   console.log('init done');
 }
 
+export async function getAll() {
+  const result = await pool.query(`SELECT * FROM tasks ORDER BY id`);
+  return result.rows;
+}
+
+export async function getById(id) {
+  const result = await pool.query(`SELECT * FROM tasks WHERE id = $1`, [id]);
+  return result.rows[0];
+}
+
+
 init().catch(console.error);
