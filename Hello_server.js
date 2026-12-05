@@ -4,12 +4,12 @@ import openapiSpec from './openapi.json' with { type: 'json' };
 const app = express();
 app.use(express.json());
 const port = 3000;
-import { getAll, getById } from './taskRepository.js';
+import { getAll, getById, create, update, remove } from './taskRepository.js';
 
 app.use('/docs', swaggerUi.serve, swaggerUi.setup(openapiSpec));
 
-app.get('/', (req, res) => {
-  const tasks = db.prepare('SELECT * FROM tasks').all();
+app.get('/', async (req, res) => {
+  const tasks = await getAll();
   res.json(tasks);
 });
 
@@ -27,26 +27,32 @@ app.get('/tasks', async (req, res) => {
 });
 
 app.get('/tasks/:id', async (req, res) => {
-  const task = await getById(req.params.id);
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id)) {
+    return res.status(404).json({ error: `Task ${req.params.id} not found` });
+  }
+  const task = await getById(id);
   if (!task) {
     return res.status(404).json({ error: `Task ${req.params.id} not found` });
   }
   res.json(task);
 });
 
-app.post('/tasks', (req, res) => {
+app.post('/tasks', async (req, res) => {
   const { title } = req.body;
   if (typeof title !== 'string' || title.trim() === '') {
     return res.status(400).json({ error: 'Task title is required' });
   }
-  const result = db.prepare('INSERT INTO tasks (title, done) VALUES (?, ?)').run(title.trim(), 0);
-  const task = db.prepare('SELECT * FROM tasks WHERE id = ?').get(result.lastInsertRowid);
+  const task = await create(title.trim());
   res.status(201).json(task);
 });
 
-app.put('/tasks/:id', (req, res) => {
+app.put('/tasks/:id', async (req, res) => {
   const id = Number(req.params.id);
-  const task = db.prepare('SELECT * FROM tasks WHERE id = ?').get(id);
+  if (!Number.isInteger(id)) {
+  return res.status(404).json({ error: `Task ${req.params.id} not found` });
+}
+  const task = await getById(id);
   if (!task) {
     return res.status(404).json({ error: `Task ${req.params.id} not found` });
   }
@@ -67,21 +73,19 @@ app.put('/tasks/:id', (req, res) => {
   }
 
   const newTitle = 'title' in body ? body.title.trim() : task.title;
-  const newDone = 'done' in body ? (body.done ? 1 : 0) : task.done;
-
-  db.prepare('UPDATE tasks SET title = ?, done = ? WHERE id = ?').run(newTitle, newDone, id);
-
-  const updated = db.prepare('SELECT * FROM tasks WHERE id = ?').get(id);
-  res.json(updated);
+const newDone = 'done' in body ? body.done : task.done;
+const updated = await update(id, newTitle, newDone);
+res.json(updated);
 });
 
-app.delete('/tasks/:id', (req, res) => {
+app.delete('/tasks/:id', async (req, res) => {
   const id = Number(req.params.id);
-  const result = db.prepare('DELETE FROM tasks WHERE id = ?').run(id);
-
-  if (result.changes === 0) {
+  if (!Number.isInteger(id)) {
     return res.status(404).json({ error: `Task ${req.params.id} not found` });
   }
-
+  const count = await remove(id);
+  if (count === 0) {
+    return res.status(404).json({ error: `Task ${req.params.id} not found` });
+  }
   res.status(204).end();
-}); 
+});
