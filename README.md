@@ -33,6 +33,18 @@ You can also run it directly:
 node Hello_server.js
 ```
 
+To run the API and PostgreSQL with Docker Compose, from this project folder run:
+
+```bash
+docker compose up --build
+```
+
+In another terminal, check the health endpoint with:
+
+```bash
+curl.exe -i http://localhost:3000/health
+```
+
 The app runs on:
 
 - http://localhost:3000
@@ -126,3 +138,15 @@ Result: It returned the all the id name which has done 0
 Query:SELECT id from tasks
       where id= 2
 Result: It returned the id no. 2 
+
+AI gave me the connection pool lines and the shape of the init function. I wrote the seed check and tested it myself.
+
+
+A bad id such as abc returned 500 on Postgres. I found it by testing and fixed it myself.
+
+My routes changed. They use async and await now, and the SQL moved into taskRepository.js. Validation and status codes stayed the same.\\\
+
+docker compose up starts the API and the database together.
+I created tasks, ran docker compose down, then up, and the tasks were still there. The volume keeps them.
+The Postgres 18 image needed the volume at the parent folder, not the old path in the guide. I found this in the container logs.
+I added a database health check so the API waits for Postgres.
