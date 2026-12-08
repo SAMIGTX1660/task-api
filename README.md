@@ -150,3 +150,8 @@ docker compose up starts the API and the database together.
 I created tasks, ran docker compose down, then up, and the tasks were still there. The volume keeps them.
 The Postgres 18 image needed the volume at the parent folder, not the old path in the guide. I found this in the container logs.
 I added a database health check so the API waits for Postgres.
+
+AI gave me the connection pool lines and the shape of the repository functions. I wrote the seed code, the routes, the fixes and all the tests.
+My routes changed. They use async and await, and the SQL moved into taskRepository.js. Validation and status codes stayed the same.
+A bad id returned 500 on Postgres. I found it by testing and fixed it.
+The Postgres 18 image needed the volume at the parent folder. I found this in the container logs.
