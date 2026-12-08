@@ -1,6 +1,6 @@
 # Task API
 
-A small to-do list API built with Node.js and Express. It supports creating, reading, updating, and deleting tasks from an in-memory array. Because the data is stored in memory only, it resets when the server stops.
+A small to do list API built with Node.js and Express. It stores tasks in PostgreSQL, which runs in Docker. Tasks stay after a restart.
 
 ## What this project does
 
@@ -100,18 +100,20 @@ Keep-Alive: timeout=5
 
 I wrote the Express server, route handlers, and validation logic myself and tested the app by starting the server and calling the health endpoint and task routes with curl. AI helped explain Express routing and helped fix the request validation and route behavior, and I checked the final result by running the app locally and confirming the responses.
 
-## Why SQLite
-
-I chose SQLite because it requires no file setup, easy to install. 
-
-## Where the database lives
-
-The file is tasks.db in the project folder. It is created automatically on first run. It is ignored by Git, so each clone starts fresh.
-
 ## How to run
 
-npm install
-node Hello_server.js
+copy .env.example .env
+docker compose up
+
+The API runs at http://localhost:3000
+
+## Storage
+
+Tasks live in PostgreSQL in a Docker container. A volume named taskdata keeps them after docker compose down and up. The connection string is in .env, which Git ignores. .env.example shows the keys.
+
+## History
+
+A1 stored tasks in memory. A2 used SQLite. A3 uses PostgreSQL.
 
 ## Database screenshot
 
@@ -120,10 +122,10 @@ node Hello_server.js
 ## SQL by hand
 
 Query: SELECT * FROM tasks;
-Result: It returned all the 6 id.
+Result: It returned all the 3 id.
 
 Query: SELECT COUNT(*) FROM tasks;
-Result: It returned all the result 6.
+Result: It returned all the result 3.
 
 Query:SELECT id from tasks
       where id= 2
@@ -139,19 +141,17 @@ Query:SELECT id from tasks
       where id= 2
 Result: It returned the id no. 2 
 
-AI gave me the connection pool lines and the shape of the init function. I wrote the seed check and tested it myself.
-
-
-A bad id such as abc returned 500 on Postgres. I found it by testing and fixed it myself.
-
-My routes changed. They use async and await now, and the SQL moved into taskRepository.js. Validation and status codes stayed the same.\\\
 
 docker compose up starts the API and the database together.
 I created tasks, ran docker compose down, then up, and the tasks were still there. The volume keeps them.
 The Postgres 18 image needed the volume at the parent folder, not the old path in the guide. I found this in the container logs.
 I added a database health check so the API waits for Postgres.
 
-AI gave me the connection pool lines and the shape of the repository functions. I wrote the seed code, the routes, the fixes and all the tests.
+## What AI did and what I did
+
+AI gave me the connection pool lines, the repository functions, the route changes, the Dockerfile, the compose file and the database health check.
+I filled the blanks in the seed check and in the update and remove functions. I applied every change and ran every command myself.
+I tested every endpoint with curl. A bad id such as abc returned 500. I applied the fix to all three routes.
+I read the container logs and fixed the Postgres 18 volume path. The guide uses the old path.
+I proved persistence. I created tasks, ran docker compose down, then up, and the tasks were still there.
 My routes changed. They use async and await, and the SQL moved into taskRepository.js. Validation and status codes stayed the same.
-A bad id returned 500 on Postgres. I found it by testing and fixed it.
-The Postgres 18 image needed the volume at the parent folder. I found this in the container logs.
